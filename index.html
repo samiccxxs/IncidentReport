@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reporte de Incidencias</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Navegación */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #667eea;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Contenedor principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Pantallas */
+        .screen {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            min-height: 70vh;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Pantalla de inicio */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .btn {
+            background: #fff;
+            color: #667eea;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        /* Formularios */
+        .form-container {
+            max-width: 500px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Mapa */
+        .map-container {
+            height: 500px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2rem 0;
+            border: 2px dashed #dee2e6;
+        }
+
+        /* Cards de incidencias */
+        .incidents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+
+        .incident-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            border-left: 4px solid #667eea;
+        }
+
+        .incident-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .incident-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .incident-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .incident-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .incident-type {
+            background: #667eea;
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .incident-location {
+            color: #666;
+            margin: 0.5rem 0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border-radius: 15px;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* Filtros */
+        .filters {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        /* Estadísticas */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                gap: 1rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Utilidades */
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .p-2 { padding: 1rem; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <!-- Navegación -->
+    <nav class="navbar">
+        <div class="logo">
+            🚨 IncidentReport
+        </div>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#" onclick="showScreen('home')">Inicio</a></li>
+            <li><a href="#" onclick="showScreen('map')">Mapa</a></li>
+            <li><a href="#" onclick="showScreen('list')">Lista</a></li>
+            <li><a href="#" onclick="showScreen('report')" id="nav-report" class="hidden">Reportar</a></li>
+            <li><a href="#" onclick="showScreen('admin')" id="nav-admin" class="hidden">Admin</a></li>
+        </ul>
+        <div class="user-menu">
+            <span id="user-name" class="hidden">Bienvenido, Usuario</span>
+            <button class="btn btn-primary" id="login-btn" onclick="showScreen('login')">Iniciar Sesión</button>
+            <button class="btn btn-danger hidden" id="logout-btn" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Pantalla de Inicio -->
+        <div id="home" class="screen active">
+            <div class="hero">
+                <h1>🚨 Sistema de Reporte de Incidencias</h1>
+                <p>Reporta y visualiza incidencias en tiempo real para mantener informada a tu comunidad</p>
+                <button class="btn" onclick="showScreen('map')">Ver Mapa</button>
+                <button class="btn btn-primary" onclick="showScreen('login')">Iniciar Sesión</button>
+            </div>
+            
+            <div class="p-2">
+                <h2 class="text-center mb-2">Últimas Incidencias Reportadas</h2>
+                <div class="incidents-grid">
+                    <div class="incident-card">
+                        <div class="incident-header">
+                            <div>
+                                <div class="incident-title">Accidente de tránsito en Autopista</div>
+                                <div class="incident-date">Hace 2 horas</div>
+                            </div>
+                            <span class="incident-type">Accidente</span>
+                        </div>
+                        <div class="incident-location">📍 Santo Domingo Este, Los Alcarrizos</div>
+                        <p>Colisión entre dos vehículos en la autopista. Tráfico lento en el área.</p>
+                    </div>
+                    
+                    <div class="incident-card">
+                        <div class="incident-header">
+                            <div>
+                                <div class="incident-title">Robo en tienda comercial</div>
+                                <div class="incident-date">Hace 5 horas</div>
+                            </div>
+                            <span class="incident-type">Robo</span>
+                        </div>
+                        <div class="incident-location">📍 Santiago, Centro</div>
+                        <p>Robo reportado en tienda del centro de la ciudad durante la madrugada.</p>
+                    </div>
+                    
+                    <div class="incident-card">
+                        <div class="incident-header">
+                            <div>
+                                <div class="incident-title">Inundación por lluvias</div>
+                                <div class="incident-date">Ayer</div>
+                            </div>
+                            <span class="incident-type">Desastre</span>
+                        </div>
+                        <div class="incident-location">📍 Puerto Plata, Malecon</div>
+                        <p>Inundación en varias calles del malecón debido a fuertes lluvias.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Inicio de Sesión -->
+        <div id="login" class="screen">
+            <div class="form-container">
+                <h2 class="text-center mb-2">Iniciar Sesión</h2>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label>Tipo de Usuario</label>
+                        <select class="form-control" id="user-type">
+                            <option value="reportero">Reportero (Gmail/Office 365)</option>
+                            <option value="validador">Validador</option>
+                        </select>
+                    </div>
+                    
+                    <div id="oauth-section">
+                        <button type="button" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
+                            🔗 Continuar con Gmail
+                        </button>
+                        <button type="button" class="btn" style="width: 100%; background: #0078d4; color: white;">
+                            🔗 Continuar con Office 365
+                        </button>
+                    </div>
+                    
+                    <div id="traditional-login" class="hidden">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" class="form-control" placeholder="usuario@ejemplo.com">
+                        </div>
+                        <div class="form-group">
+                            <label>Contraseña</label>
+                            <input type="password" class="form-control" placeholder="********">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Iniciar Sesión</button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-2">
+                    <p>¿No tienes cuenta? <a href="#" onclick="showScreen('register')">Regístrate aquí</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Registro -->
+        <div id="register" class="screen">
+            <div class="form-container">
+                <h2 class="text-center mb-2">Registro de Usuario</h2>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" class="form-control" placeholder="Tu nombre completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" placeholder="usuario@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Proveedor de Autenticación</label>
+                        <select class="form-control">
+                            <option value="gmail">Gmail</option>
+                            <option value="office365">Office 365</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="width: 100%;">Registrarse</button>
+                </form>
+                
+                <div class="text-center mt-2">
+                    <p>¿Ya tienes cuenta? <a href="#" onclick="showScreen('login')">Iniciar sesión</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla del Mapa -->
+        <div id="map" class="screen">
+            <h2 class="text-center mb-2">Mapa de Incidencias - Últimas 24 horas</h2>
+            
+            <div class="filters">
+                <div class="form-group">
+                    <label>Provincia</label>
+                    <select class="form-control">
+                        <option>Todas las provincias</option>
+                        <option>Santo Domingo</option>
+                        <option>Santiago</option>
+                        <option>Puerto Plata</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Incidencia</label>
+                    <select class="form-control">
+                        <option>Todos los tipos</option>
+                        <option>Accidente</option>
+                        <option>Robo</option>
+                        <option>Pelea</option>
+                        <option>Desastre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Buscar</label>
+                    <input type="text" class="form-control" placeholder="Buscar por título...">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" style="width: 100%;">Aplicar Filtros</button>
+                </div>
+            </div>
+
+            <div class="map-container">
+                <div class="text-center">
+                    <h3>🗺️ Mapa Interactivo</h3>
+                    <p>Aquí se mostraría el mapa con marcadores de incidencias</p>
+                    <p>📍 5 incidencias activas en las últimas 24 horas</p>
+                    <button class="btn btn-primary" onclick="openModal('incident-modal')">Ver Ejemplo de Incidencia</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Lista -->
+        <div id="list" class="screen">
+            <h2 class="text-center mb-2">Lista de Incidencias</h2>
+            
+            <div class="filters">
+                <div class="form-group">
+                    <label>Fecha Desde</label>
+                    <input type="date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Fecha Hasta</label>
+                    <input type="date" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select class="form-control">
+                        <option>Todas</option>
+                        <option>Validadas</option>
+                        <option>Pendientes</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" style="width: 100%;">Filtrar</button>
+                </div>
+            </div>
+
+            <div class="incidents-grid">
+                <div class="incident-card" onclick="openModal('incident-modal')">
+                    <div class="incident-header">
+                        <div>
+                            <div class="incident-title">Accidente múltiple en autopista</div>
+                            <div class="incident-date">14/08/2025 - 14:30</div>
+                        </div>
+                        <span class="incident-type">Accidente</span>
+                    </div>
+                    <div class="incident-location">📍 Santo Domingo Este, Autopista Las Américas</div>
+                    <p><strong>Heridos:</strong> 3 | <strong>Pérdidas:</strong> $50,000</p>
+                    <p>Accidente entre 3 vehículos causa retenciones en el tráfico...</p>
+                </div>
+                
+                <div class="incident-card">
+                    <div class="incident-header">
+                        <div>
+                            <div class="incident-title">Robo a mano armada</div>
+                            <div class="incident-date">13/08/2025 - 22:15</div>
+                        </div>
+                        <span class="incident-type">Robo</span>
+                    </div>
+                    <div class="incident-location">📍 Santiago, Zona Colonial</div>
+                    <p><strong>Heridos:</strong> 0 | <strong>Pérdidas:</strong> $15,000</p>
+                    <p>Asalto reportado en tienda de conveniencia durante la noche...</p>
+                </div>
+
+                <div class="incident-card">
+                    <div class="incident-header">
+                        <div>
+                            <div class="incident-title">Pelea masiva en bar</div>
+                            <div class="incident-date">12/08/2025 - 01:45</div>
+                        </div>
+                        <span class="incident-type">Pelea</span>
+                    </div>
+                    <div class="incident-location">📍 Puerto Plata, Malecón</div>
+                    <p><strong>Heridos:</strong> 8 | <strong>Pérdidas:</strong> $8,000</p>
+                    <p>Altercado entre grupos de personas en establecimiento nocturno...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Reporte -->
+        <div id="report" class="screen">
+            <div class="form-container" style="max-width: 800px;">
+                <h2 class="text-center mb-2">Reportar Nueva Incidencia</h2>
+                <form id="report-form">
+                    <div class="form-group">
+                        <label>Título de la Incidencia *</label>
+                        <input type="text" class="form-control" placeholder="Describe brevemente la incidencia" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Tipos de Incidencia *</label>
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                            <label><input type="checkbox" value="accidente"> Accidente</label>
+                            <label><input type="checkbox" value="pelea"> Pelea</label>
+                            <label><input type="checkbox" value="robo"> Robo</label>
+                            <label><input type="checkbox" value="desastre"> Desastre</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Descripción Detallada *</label>
+                        <textarea class="form-control" rows="4" placeholder="Describe lo ocurrido con el mayor detalle posible" required></textarea>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Fecha de Ocurrencia *</label>
+                            <input type="datetime-local" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Provincia *</label>
+                            <select class="form-control" required>
+                                <option value="">Seleccionar provincia</option>
+                                <option>Santo Domingo</option>
+                                <option>Santiago</option>
+                                <option>Puerto Plata</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Municipio *</label>
+                            <select class="form-control" required>
+                                <option value="">Seleccionar municipio</option>
+                                <option>Santo Domingo Este</option>
+                                <option>Santo Domingo Norte</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Barrio</label>
+                            <input type="text" class="form-control" placeholder="Nombre del barrio">
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label>Muertos</label>
+                            <input type="number" class="form-control" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Heridos</label>
+                            <input type="number" class="form-control" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Pérdida Estimada (RD$)</label>
+                            <input type="number" class="form-control" min="0" step="0.01" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Coordenadas (Latitud, Longitud)</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; align-items: end;">
+                            <input type="number" class="form-control" placeholder="Latitud" step="any">
+                            <input type="number" class="form-control" placeholder="Longitud" step="any">
+                            <button type="button" class="btn" onclick="alert('Función para obtener ubicación actual')">📍 Mi Ubicación</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Link a Redes Sociales</label>
+                        <input type="url" class="form-control" placeholder="https://...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Foto del Hecho</label>
+                        <input type="file" class="form-control" accept="image/*">
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-success" style="padding: 1rem 3rem;">Enviar Reporte</button>
+                        <p style="margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                            * Todos los reportes serán revisados antes de ser publicados
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Panel de Administración -->
+        <div id="admin" class="screen">
+            <h2 class="text-center mb-2">Panel de Validación</h2>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">12</div>
+                    <div class="stat-label">Reportes Pendientes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">45</div>
+                    <div class="stat-label">Reportes Validados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">8</div>
+                    <div class="stat-label">Correcciones Pendientes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">156</div>
+                    <div class="stat-label">Total Incidencias</div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem;">
+                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px;">
+                    <h3>Gestión de Catálogos</h3>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="alert('Gestionar Provincias')">🏛️ Gestionar Provincias</button>
+                        <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="alert('Gestionar Municipios')">🏘️ Gestionar Municipios</button>
+                        <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="alert('Gestionar Barrios')">🏠 Gestionar Barrios</button>
+                        <button class="btn btn-primary" style="width: 100%; margin-bottom: 0.5rem;" onclick="alert('Gestionar Tipos')">📋 Gestionar Tipos de Incidencia</button>
+                    </div>
+                    
+                    <h3 style="margin-top: 2rem;">Estadísticas Dinámicas</h3>
+                    <div style="height: 200px; background: white; border-radius: 10px; margin-top: 1rem; display: flex; align-items: center; justify-content: center; border: 2px dashed #dee2e6;">
+                        <div class="text-center">
+                            <h4>📊 Gráfico de Incidencias por Tipo</h4>
+                            <p>Aquí se mostrarían gráficos dinámicos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalle de Incidencia -->
+    <div id="incident-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detalle de Incidencia</h3>
+                <button class="close" onclick="closeModal('incident-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>Accidente múltiple en autopista</h4>
+                <p><strong>Fecha:</strong> 14 de Agosto, 2025 - 14:30</p>
+                <p><strong>Ubicación:</strong> Santo Domingo Este, Autopista Las Américas</p>
+                <p><strong>Tipos:</strong> Accidente</p>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0;">
+                    <div class="text-center">
+                        <div class="stat-number" style="font-size: 1.5rem;">3</div>
+                        <div class="stat-label">Heridos</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="stat-number" style="font-size: 1.5rem;">0</div>
+                        <div class="stat-label">Muertos</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="stat-number" style="font-size: 1.2rem;">$50,000</div>
+                        <div class="stat-label">Pérdidas</div>
+                    </div>
+                </div>
+                
+                <p><strong>Descripción:</strong></p>
+                <p>Accidente entre 3 vehículos en la autopista Las Américas causa retenciones significativas en el tráfico. Los servicios de emergencia se encuentran en el lugar atendiendo a los heridos.</p>
+                
+                <div style="height: 200px; background: #f8f9fa; border-radius: 10px; margin: 1rem 0; display: flex; align-items: center; justify-content: center; border: 2px dashed #dee2e6;">
+                    <div class="text-center">
+                        <h4>🗺️ Mapa de Ubicación</h4>
+                        <p>Coordenadas: 18.4861, -69.9312</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 2rem;">
+                    <h4>💬 Comentarios</h4>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p><strong>Ana García:</strong> "Confirmo el accidente, estoy en el área. Ambulancias ya llegaron al lugar."</p>
+                        <small>Hace 1 hora</small>
+                    </div>
+                    <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+                        <p><strong>Carlos Ruiz:</strong> "Tráfico completamente detenido. Recomiendo tomar rutas alternas."</p>
+                        <small>Hace 45 minutos</small>
+                    </div>
+                    
+                    <div style="margin-top: 1rem;">
+                        <textarea class="form-control" rows="3" placeholder="Agregar comentario..."></textarea>
+                        <button class="btn btn-primary" style="margin-top: 0.5rem;">Comentar</button>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 2rem;">
+                    <h4>🔧 Proponer Corrección</h4>
+                    <div class="form-group">
+                        <label>Campo a corregir</label>
+                        <select class="form-control">
+                            <option>Seleccionar campo</option>
+                            <option>Número de heridos</option>
+                            <option>Número de muertos</option>
+                            <option>Pérdida estimada</option>
+                            <option>Ubicación</option>
+                            <option>Coordenadas</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Valor propuesto</label>
+                        <input type="text" class="form-control" placeholder="Nuevo valor">
+                    </div>
+                    <div class="form-group">
+                        <label>Justificación</label>
+                        <textarea class="form-control" rows="2" placeholder="¿Por qué propones este cambio?"></textarea>
+                    </div>
+                    <button class="btn btn-success">Enviar Corrección</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado de la aplicación
+        let currentUser = null;
+        let isLoggedIn = false;
+
+        // Función para mostrar pantallas
+        function showScreen(screenId) {
+            // Ocultar todas las pantallas
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => screen.classList.remove('active'));
+
+            // Mostrar la pantalla seleccionada
+            document.getElementById(screenId).classList.add('active');
+
+            // Actualizar navegación activa
+            updateNavigation();
+        }
+
+        // Función para actualizar la navegación
+        function updateNavigation() {
+            const reportNav = document.getElementById('nav-report');
+            const adminNav = document.getElementById('nav-admin');
+            const loginBtn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const userName = document.getElementById('user-name');
+
+            if (isLoggedIn) {
+                reportNav.classList.remove('hidden');
+                loginBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                userName.classList.remove('hidden');
+                userName.textContent = `Bienvenido, ${currentUser?.name || 'Usuario'}`;
+
+                if (currentUser?.type === 'validador') {
+                    adminNav.classList.remove('hidden');
+                }
+            } else {
+                reportNav.classList.add('hidden');
+                adminNav.classList.add('hidden');
+                loginBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                userName.classList.add('hidden');
+            }
+        }
+
+        // Función para abrir modal
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        // Función para cerrar modal
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Cerrar modal al hacer clic fuera de él
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        }
+
+        // Función de logout
+        function logout() {
+            isLoggedIn = false;
+            currentUser = null;
+            showScreen('home');
+            updateNavigation();
+            alert('Sesión cerrada exitosamente');
+        }
+
+        // Simulación de login exitoso
+        function simulateLogin(userType, userName) {
+            isLoggedIn = true;
+            currentUser = {
+                name: userName,
+                type: userType
+            };
+            updateNavigation();
+            
+            if (userType === 'validador') {
+                showScreen('admin');
+            } else {
+                showScreen('map');
+            }
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Manejo del tipo de usuario en login
+            document.getElementById('user-type').addEventListener('change', function() {
+                const oauthSection = document.getElementById('oauth-section');
+                const traditionalLogin = document.getElementById('traditional-login');
+                
+                if (this.value === 'validador') {
+                    oauthSection.classList.add('hidden');
+                    traditionalLogin.classList.remove('hidden');
+                } else {
+                    oauthSection.classList.remove('hidden');
+                    traditionalLogin.classList.add('hidden');
+                }
+            });
+
+            // Manejo del formulario de login tradicional
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const userType = document.getElementById('user-type').value;
+                
+                if (userType === 'validador') {
+                    // Validación simple para demo
+                    const email = this.querySelector('input[type="email"]').value;
+                    if (email) {
+                        simulateLogin('validador', 'Validador Sistema');
+                        alert('Login exitoso como Validador');
+                    }
+                }
+            });
+
+            // Simulación de login con OAuth
+            const oauthButtons = document.querySelectorAll('#oauth-section button');
+            oauthButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const provider = this.textContent.includes('Gmail') ? 'Gmail' : 'Office 365';
+                    simulateLogin('reportero', `Usuario ${provider}`);
+                    alert(`Login exitoso con ${provider}`);
+                });
+            });
+
+            // Manejo del formulario de registro
+            document.getElementById('register-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const name = this.querySelector('input[type="text"]').value;
+                const email = this.querySelector('input[type="email"]').value;
+                
+                if (name && email) {
+                    simulateLogin('reportero', name);
+                    alert('Registro exitoso! Bienvenido al sistema.');
+                }
+            });
+
+            // Manejo del formulario de reporte
+            document.getElementById('report-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const title = this.querySelector('input[type="text"]').value;
+                const description = this.querySelector('textarea').value;
+                
+                if (title && description) {
+                    alert('Reporte enviado exitosamente! Será revisado por un validador antes de ser publicado.');
+                    this.reset();
+                    showScreen('map');
+                }
+            });
+
+            // Inicializar navegación
+            updateNavigation();
+        });
+
+        // Funciones adicionales para interactividad
+
+        // Simulación de obtener ubicación actual
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    
+                    // En un prototipo, solo mostramos la simulación
+                    alert(`Ubicación obtenida:\nLatitud: ${lat.toFixed(6)}\nLongitud: ${lng.toFixed(6)}`);
+                    
+                    // Aquí podrías llenar los campos de latitud y longitud
+                    const latInput = document.querySelector('input[placeholder="Latitud"]');
+                    const lngInput = document.querySelector('input[placeholder="Longitud"]');
+                    if (latInput && lngInput) {
+                        latInput.value = lat.toFixed(6);
+                        lngInput.value = lng.toFixed(6);
+                    }
+                }, function() {
+                    alert('No se pudo obtener la ubicación. Por favor, ingresa las coordenadas manualmente.');
+                });
+            } else {
+                alert('La geolocalización no está soportada en este navegador.');
+            }
+        }
+
+        // Simulación de validación de incidencia
+        function validateIncident(action, title) {
+            if (action === 'approve') {
+                alert(`Incidencia "${title}" ha sido VALIDADA exitosamente.`);
+            } else {
+                alert(`Incidencia "${title}" ha sido RECHAZADA.`);
+            }
+            // Aquí podrías actualizar la interfaz para remover el item de la lista
+        }
+
+        // Función para simular filtros
+        function applyFilters() {
+            alert('Filtros aplicados! Los resultados se actualizarían en una implementación real.');
+        }
+
+        // Animaciones adicionales para mejor UX
+        function addHoverEffects() {
+            const cards = document.querySelectorAll('.incident-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.transition = 'transform 0.3s ease';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        }
+
+        // Inicializar efectos después de cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            addHoverEffects();
+        });
+
+        // Función para mostrar notificaciones (simulada)
+        function showNotification(message, type = 'info') {
+            // En una implementación real, esto podría ser un toast notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : '#3498db'};
+                color: white;
+                padding: 1rem;
+                border-radius: 8px;
+                z-index: 10000;
+                max-width: 300px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 3000);
+        }
+    </script>
+</body>
+</html><h3>Reportes Pendientes de Validación</h3>
+                    <div style="margin-top: 1rem;">
+                        <div class="incident-card" style="margin-bottom: 1rem;">
+                            <div class="incident-title">Accidente en Autopista Duarte</div>
+                            <div class="incident-date">Reportado hace 1 hora por: juan@gmail.com</div>
+                            <div style="margin-top: 1rem;">
+                                <button class="btn btn-success" style="margin-right: 0.5rem;">✓ Validar</button>
+                                <button class="btn btn-danger">✗ Rechazar</button>
+                            </div>
+                        </div>
+                        
+                        <div class="incident-card" style="margin-bottom: 1rem;">
+                            <div class="incident-title">Robo en Zona Colonial</div>
+                            <div class="incident-date">Reportado hace 3 horas por: maria@outlook.com</div>
+                            <div style="margin-top: 1rem;">
+                                <button class="btn btn-success" style="margin-right: 0.5rem;">✓ Validar</button>
+                                <button class="btn btn-danger">✗ Rechazar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 10px;">
